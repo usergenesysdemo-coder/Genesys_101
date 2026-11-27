@@ -1,0 +1,353 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Genesys 101</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: 16:9 stage scaled to fit; one idea per slide, discussion prompt anchored bottom. Single deliberate light look. */
+:root{
+  --ink:#121A33; --ink-2:#4A5170; --paper:#FFFFFF; --mist:#F1F2F6; --line:#DADDE7;
+  --accent:#FF4F1F; --accent-soft:#FFE9E2; --night:#0E1428;
+  --display:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:hidden}
+.viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  padding-block:16px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.frame{position:relative;width:100%;height:100%}
+.stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;
+  background:var(--paper);border-radius:6px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.slide{position:absolute;inset:0;padding:56px 72px 0;display:flex;flex-direction:column;gap:22px}
+.slide[hidden]{display:none!important}
+.eyebrow{font:600 14px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:flex;gap:12px;align-items:center}
+.eyebrow span{color:var(--ink-2)}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h2{font-size:44px;line-height:1.1;font-weight:800;letter-spacing:-.02em;max-width:1000px}
+h3{font-size:20px;font-weight:700;line-height:1.25}
+p{margin:0}
+.lead{font-size:21px;line-height:1.5;color:var(--ink-2);max-width:960px}
+.content{flex:1;min-height:0;display:flex;flex-direction:column;gap:20px}
+.discuss{margin:0 -72px;padding:20px 72px 24px;background:var(--mist);border-top:1px solid var(--line);display:flex;gap:20px;align-items:baseline}
+.discuss b{font:700 13px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
+.discuss p{font:600 22px/1.35 var(--display);color:var(--ink)}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.cell{border-top:3px solid var(--ink);padding-top:14px;display:flex;flex-direction:column;gap:8px}
+.cell p{font-size:17px;line-height:1.45;color:var(--ink-2)}
+.cell.hot{border-color:var(--accent)}
+.big{font:800 54px/1 var(--display);letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.big small{font-size:24px;font-weight:700}
+.muted{color:var(--ink-2)}
+.src{font-size:12px;color:var(--ink-2);margin-top:auto}
+/* timeline */
+.timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:0;position:relative;margin-top:18px}
+.timeline:before{content:"";position:absolute;left:0;right:0;top:11px;height:2px;background:var(--line)}
+.tl{position:relative;padding-right:18px;display:flex;flex-direction:column;gap:8px}
+.tl i{width:24px;height:24px;border-radius:50%;background:var(--paper);border:3px solid var(--ink);position:relative}
+.tl.hot i{border-color:var(--accent);background:var(--accent)}
+.tl .yr{font:800 30px/1 var(--display);margin-top:8px}
+.tl p{font-size:15.5px;line-height:1.45;color:var(--ink-2)}
+/* compare table */
+table{border-collapse:collapse;width:100%;font-size:17px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 13px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+td:first-child{font-weight:600;width:24%}
+td.win{color:var(--ink);background:var(--accent-soft)}
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.step{background:var(--mist);padding:18px 16px;display:flex;flex-direction:column;gap:8px;position:relative}
+.step:not(:last-child):after{content:"";position:absolute;right:-10px;top:50%;width:10px;height:2px;background:var(--accent)}
+.step .n{font:800 13px/1 var(--body);color:var(--accent);letter-spacing:.1em}
+.step p{font-size:15.5px;line-height:1.4;color:var(--ink-2)}
+.pain{display:grid;grid-template-columns:1fr 1fr;gap:10px 36px}
+.pain div{display:grid;grid-template-columns:1fr 18px 1fr;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);font-size:16.5px;line-height:1.35}
+.pain .arrow{color:var(--accent);font-weight:700}
+.pain .fix{color:var(--ink-2)}
+.tag{display:inline-block;font:600 12px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;padding:6px 9px;border-radius:3px;background:var(--mist);color:var(--ink-2)}
+.tag.hot{background:var(--accent-soft);color:#B5300B}
+.comp{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.comp .col{display:flex;flex-direction:column;gap:12px}
+.comp .who{font:700 17px/1.3 var(--display)}
+.comp .why{font-size:15.5px;line-height:1.45;color:var(--ink-2)}
+.comp .item{border-left:2px solid var(--line);padding-left:12px}
+/* dark slides */
+.dark{background:var(--night);color:#fff}
+.dark .lead,.dark .muted{color:#B9BFD6}
+.dark .eyebrow span{color:#B9BFD6}
+.cover{justify-content:center;padding-bottom:56px}
+.cover h1{font-size:96px;line-height:.95;font-weight:800;letter-spacing:-.04em}
+.cover h1 em{font-style:normal;color:var(--accent)}
+.agenda{columns:2;column-gap:56px;font-size:18px;line-height:1.9;color:#B9BFD6;margin:8px 0 0;padding:0;list-style:none;counter-reset:a}
+.agenda li{counter-increment:a}
+.agenda li:before{content:counter(a,decimal-leading-zero);color:var(--accent);font-weight:700;margin-right:14px;font-variant-numeric:tabular-nums}
+/* controls */
+.bar{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;justify-content:center;gap:16px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:env(safe-area-inset-bottom,0px);color:#B9BFD6;font:500 14px var(--body)}
+.bar button{background:transparent;border:1px solid #39405E;color:#fff;width:40px;height:36px;border-radius:4px;font-size:18px;cursor:pointer}
+.bar button:hover{border-color:var(--accent)}
+.bar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.count{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+.prog{position:absolute;left:0;bottom:0;height:4px;background:var(--accent);transition:width .25s}
+@media (prefers-reduced-motion:reduce){.prog{transition:none}}
+</style>
+
+<div class="viewport"><div class="frame" id="frame"><div class="stage" id="stage">
+
+<!-- 0 Portada -->
+<section class="slide dark cover">
+  <div class="eyebrow">Onboarding · Clase introductoria</div>
+  <h1>Genesys,<br>de la llamada a la <em>experiencia</em>.</h1>
+  <p class="lead" style="margin-top:12px">Diez preguntas para entender quiénes somos, qué resolvemos y cómo contamos nuestro valor.</p>
+  <ol class="agenda">
+    <li>Qué es Genesys</li><li>Cuándo nace</li><li>Qué buscaba resolver</li><li>Qué es un CCaaS</li><li>CX sobre un CCaaS</li>
+    <li>Por qué licenciamiento</li><li>Dolores que resolvemos</li><li>Competidores</li><li>Genesys en la era de IA</li><li>Cómo presentar el valor</li>
+  </ol>
+</section>
+
+<!-- 1 Que es -->
+<section class="slide" hidden>
+  <div class="eyebrow">01 <span>Qué es Genesys</span></div>
+  <h2>Una plataforma para orquestar cada interacción entre una marca y sus clientes</h2>
+  <div class="content">
+    <p class="lead">Genesys desarrolla software de experiencia de cliente: une canales, datos, personas e IA para que cada conversación llegue al recurso correcto, con el contexto correcto.</p>
+    <div class="grid g4">
+      <div class="cell hot"><div class="big">7,500<small>+</small></div><p>organizaciones usan Genesys Cloud en el mundo</p></div>
+      <div class="cell"><div class="big">~$2.9<small>B</small></div><p>ARR de Genesys Cloud, creciendo más de 30% anual</p></div>
+      <div class="cell"><div class="big">600<small>+</small></div><p>clientes con más de US$1M de ARR cada uno</p></div>
+      <div class="cell"><div class="big">11</div><p>años seguidos como Líder en el Gartner MQ de CCaaS (2025)</p></div>
+    </div>
+    <p class="src">Fuentes: Genesys, resultados Q2 FY27 (sep 2026); Gartner MQ CCaaS, sep 2025.</p>
+  </div>
+  <div class="discuss"><b>Para discutir</b><p>¿Cómo le explicarías Genesys en 30 segundos a alguien que nunca ha trabajado en un contact center?</p></div>
+</section>
+
+<!-- 2 Cuando nace -->
+<section class="slide" hidden>
+  <div class="eyebrow">02 <span>Cuándo nace Genesys</span></div>
+  <h2>De una startup de San Francisco a líder global en la nube</h2>
+  <div class="content">
+    <div class="timeline">
+      <div class="tl hot"><i></i><div class="yr">1990</div><p>Gregory Shenkman y Alec Miloslavsky fundan Genesys en San Francisco con US$150K de préstamos familiares.</p></div>
+      <div class="tl"><i></i><div class="yr">1997</div><p>Sale a bolsa (IPO). En 2000 la adquiere Alcatel.</p></div>
+      <div class="tl"><i></i><div class="yr">2012</div><p>Permira y TCV la compran y vuelve a ser independiente.</p></div>
+      <div class="tl hot"><i></i><div class="yr">2016</div><p>Adquiere Interactive Intelligence (US$1.4B). Su plataforma PureCloud es la base de Genesys Cloud.</p></div>
+      <div class="tl"><i></i><div class="yr">2019</div><p>Tony Bates (ex CEO de Skype) llega como CEO. Apuesta total por la nube.</p></div>
+      <div class="tl hot"><i></i><div class="yr">2026</div><p>Genesys Cloud cerca de US$2.9B de ARR y foco en orquestación con IA agéntica.</p></div>
+    </div>
+  </div>
+  <div class="discuss"><b>Para discutir</b><p>¿Qué decisiones de esta línea de tiempo crees que explican que Genesys siga siendo líder 35 años después?</p></div>
+</section>
+
+<!-- 3 Que buscaba resolver -->
+<section class="slide" hidden>
+  <div class="eyebrow">03 <span>Qué buscaba resolver</span></div>
+  <h2>Que el teléfono y la computadora hablaran entre sí</h2>
+  <div class="content">
+    <p class="lead">En los 90, los centros de llamadas dependían de conmutadores (PBX/ACD) cerrados de cada fabricante. La llamada llegaba sin datos y el agente empezaba de cero.</p>
+    <div class="grid g3">
+      <div class="cell"><h3>El problema</h3><p>Hardware propietario, enrutamiento por orden de llegada, el cliente repite su historia en cada transferencia.</p></div>
+      <div class="cell hot"><h3>La idea de Genesys</h3><p>Una capa de software (CTI) independiente del fabricante del conmutador, que conecta la llamada con los datos del cliente.</p></div>
+      <div class="cell"><h3>El resultado</h3><p>Enrutamiento inteligente: la interacción llega al agente con la habilidad adecuada y con el contexto en pantalla.</p></div>
+    </div>
+  </div>
+  <div class="discuss"><b>Para discutir</b><p>Ese problema original de “contexto y enrutamiento”, ¿sigue existiendo hoy? ¿Dónde lo ves en tus propias experiencias como cliente?</p></div>
+</section>
+
+<!-- 4 CCaaS -->
+<section class="slide" hidden>
+  <div class="eyebrow">04 <span>Qué es un CCaaS</span></div>
+  <h2>Contact Center as a Service: el contact center entregado desde la nube</h2>
+  <div class="content">
+    <table>
+      <thead><tr><th></th><th>Contact center on‑premise</th><th>CCaaS</th></tr></thead>
+      <tbody>
+        <tr><td>Infraestructura</td><td>Servidores y hardware propios en el sitio del cliente</td><td class="win">Plataforma en la nube, multitenant, sin hardware</td></tr>
+        <tr><td>Inversión</td><td>CAPEX alto al inicio + mantenimiento</td><td class="win">Suscripción mensual (OPEX)</td></tr>
+        <tr><td>Innovación</td><td>Actualizaciones en proyectos de meses o años</td><td class="win">Mejoras continuas, sin migraciones</td></tr>
+        <tr><td>Escala</td><td>Dimensionada para el pico; capacidad ociosa</td><td class="win">Elástica: sube y baja según la demanda</td></tr>
+        <tr><td>Canales</td><td>Voz al centro; otros canales en silos</td><td class="win">Voz, chat, mensajería, email y redes en una misma plataforma</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="discuss"><b>Para discutir</b><p>Si la nube es tan clara, ¿por qué muchas empresas grandes siguen on‑premise? ¿Qué las frena?</p></div>
+</section>
+
+<!-- 5 CX sobre CCaaS -->
+<section class="slide" hidden>
+  <div class="eyebrow">05 <span>CX enfocado en un CCaaS</span></div>
+  <h2>Del “centro de costos” al lugar donde se gana o se pierde al cliente</h2>
+  <div class="content">
+    <p class="lead">Un CCaaS mueve conversaciones. Una estrategia de CX usa esa plataforma para diseñar el recorrido completo del cliente, antes, durante y después del contacto.</p>
+    <div class="grid g4">
+      <div class="cell"><h3>Omnicanal real</h3><p>El cliente cambia de canal y la conversación continúa con su historial.</p></div>
+      <div class="cell"><h3>Orquestación del journey</h3><p>Anticipar la necesidad y actuar de forma proactiva, no solo reaccionar.</p></div>
+      <div class="cell"><h3>Experiencia del empleado</h3><p>Agentes con herramientas, coaching y horarios justos (WEM) atienden mejor.</p></div>
+      <div class="cell hot"><h3>Datos e IA</h3><p>Cada interacción genera aprendizaje para personalizar y mejorar.</p></div>
+    </div>
+  </div>
+  <div class="discuss"><b>Para discutir</b><p>¿Qué cambia en la conversación con un cliente cuando hablamos de “experiencia” y no de “contact center”? ¿Con quién hablamos?</p></div>
+</section>
+
+<!-- 6 Licenciamiento -->
+<section class="slide" hidden>
+  <div class="eyebrow">06 <span>Por qué el licenciamiento</span></div>
+  <h2>Suscripción: el cliente paga por el valor que usa, y nosotros invertimos en mejorar cada mes</h2>
+  <div class="content">
+    <div class="grid g2" style="gap:40px">
+      <div class="grid" style="gap:14px">
+        <div class="tag hot" style="justify-self:start">Para el cliente</div>
+        <div class="cell"><p><b style="color:var(--ink)">Costo predecible y OPEX:</b> sin inversión inicial en infraestructura.</p></div>
+        <div class="cell"><p><b style="color:var(--ink)">Paga por lo que necesita:</b> paquetes por nivel (Genesys Cloud CX 1, 2, 3), complementos y consumo de IA.</p></div>
+        <div class="cell"><p><b style="color:var(--ink)">Escala con el negocio:</b> agrega o retira usuarios según temporada.</p></div>
+      </div>
+      <div class="grid" style="gap:14px">
+        <div class="tag" style="justify-self:start">Para Genesys</div>
+        <div class="cell"><p><b style="color:var(--ink)">Ingreso recurrente (ARR):</b> financia la innovación continua de la plataforma.</p></div>
+        <div class="cell"><p><b style="color:var(--ink)">Relación de largo plazo:</b> el éxito del cliente se traduce en renovación y expansión.</p></div>
+        <div class="cell"><p><b style="color:var(--ink)">Un solo código en la nube:</b> todos los clientes reciben las mejoras al mismo tiempo.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="discuss"><b>Para discutir</b><p>Si el cliente puede irse en la renovación, ¿qué tenemos que hacer distinto después de la firma?</p></div>
+</section>
+
+<!-- 7 Dolores -->
+<section class="slide" hidden>
+  <div class="eyebrow">07 <span>Dolores de negocio que resolvemos</span></div>
+  <h2>Lo que le quita el sueño a un líder de servicio, y cómo respondemos</h2>
+  <div class="content">
+    <div class="pain">
+      <div><span>Costo por interacción en aumento</span><span class="arrow">→</span><span class="fix">Autoservicio y agentes virtuales que resuelven sin agente humano</span></div>
+      <div><span>Clientes que repiten su historia</span><span class="arrow">→</span><span class="fix">Omnicanal con contexto unificado del cliente</span></div>
+      <div><span>Rotación y agotamiento de agentes</span><span class="arrow">→</span><span class="fix">WEM: gestión de turnos, coaching y copiloto de IA</span></div>
+      <div><span>Esperas largas en picos de demanda</span><span class="arrow">→</span><span class="fix">Pronóstico con IA y escala elástica en la nube</span></div>
+      <div><span>Poca visibilidad de qué pasa y por qué</span><span class="arrow">→</span><span class="fix">Analítica de voz y texto sobre el 100% de las interacciones</span></div>
+      <div><span>Plataformas legadas caras y rígidas</span><span class="arrow">→</span><span class="fix">Migración a Genesys Cloud con innovación continua</span></div>
+      <div><span>Ventas perdidas en el sitio web</span><span class="arrow">→</span><span class="fix">Engagement predictivo: intervenir en el momento correcto</span></div>
+      <div><span>Riesgo regulatorio y de seguridad</span><span class="arrow">→</span><span class="fix">Plataforma con certificaciones y controles de cumplimiento</span></div>
+    </div>
+  </div>
+  <div class="discuss"><b>Para discutir</b><p>Elige un dolor: ¿qué métrica movería el cliente si lo resolvemos (CSAT, AHT, FCR, contención, costo)?</p></div>
+</section>
+
+<!-- 8 Competidores -->
+<section class="slide" hidden>
+  <div class="eyebrow">08 <span>Competidores principales</span></div>
+  <h2>Competimos en tres frentes, cada uno con un argumento distinto</h2>
+  <div class="content">
+    <div class="comp">
+      <div class="col">
+        <span class="tag hot" style="align-self:start">Especialistas CCaaS</span>
+        <div class="item"><div class="who">NICE (CXone)</div><div class="why">El rival más directo en enterprise. Fuerte en WEM y analítica; sumó Cognigy para IA conversacional.</div></div>
+        <div class="item"><div class="who">Five9 · Talkdesk</div><div class="why">Nativos de la nube, fuertes en mid‑market y verticales; compiten en precio y velocidad.</div></div>
+      </div>
+      <div class="col">
+        <span class="tag" style="align-self:start">Hyperscalers</span>
+        <div class="item"><div class="who">Amazon Connect</div><div class="why">Pago por uso y ecosistema AWS. Atractivo para equipos técnicos que quieren construir.</div></div>
+        <div class="item"><div class="who">Microsoft</div><div class="why">Dynamics 365 Contact Center apalancado en Teams, Azure y su base instalada.</div></div>
+      </div>
+      <div class="col">
+        <span class="tag" style="align-self:start">Plataformas CRM y comunicaciones</span>
+        <div class="item"><div class="who">Salesforce</div><div class="why">Dueño del CRM y de la relación con el área de servicio; empuja Agentforce.</div></div>
+        <div class="item"><div class="who">Cisco · Zoom · Avaya</div><div class="why">Llegan por la base de telefonía y colaboración ya instalada en el cliente.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="discuss"><b>Para discutir</b><p>¿Contra cuál de los tres frentes es más difícil competir y por qué? ¿Cuál es nuestra respuesta en cada uno?</p></div>
+</section>
+
+<!-- 9 IA -->
+<section class="slide dark" hidden>
+  <div class="eyebrow">09 <span>Genesys en la era de IA</span></div>
+  <h2>De enrutar llamadas a orquestar humanos y agentes de IA</h2>
+  <div class="content">
+    <div class="grid g3" style="gap:28px">
+      <div class="cell" style="border-color:#fff"><div class="big" style="color:#fff">$400<small>M+</small></div><p class="muted">ARR de IA en Genesys Cloud, creciendo más del doble que la plataforma</p></div>
+      <div class="cell" style="border-color:#39405E"><h3>IA que ya opera hoy</h3><p class="muted">Agentes virtuales, copiloto del agente, analítica de voz y texto, pronóstico de demanda, engagement predictivo.</p></div>
+      <div class="cell" style="border-color:var(--accent)"><h3>IA agéntica (Xperience 2026)</h3><p class="muted">Navigator, Orchestrator, Contextual Intelligence y un AI Control Plane para coordinar agentes de IA y sistemas empresariales.</p></div>
+    </div>
+    <p class="lead" style="font-size:19px">La tesis: la IA no reemplaza la plataforma, la necesita. Alguien tiene que decidir qué resuelve un bot, cuándo entra un humano y cómo se gobierna todo con datos y confianza.</p>
+    <p class="src" style="color:#B9BFD6">Fuentes: Genesys Q2 FY27 (sep 2026); CMSWire y Futurum, Xperience 2026.</p>
+  </div>
+  <div class="discuss" style="background:#1A2140;border-color:#2A3150"><b>Para discutir</b><p style="color:#fff">Si un cliente dice “voy a resolver todo con un LLM”, ¿qué le respondemos?</p></div>
+</section>
+
+<!-- 10 Valor -->
+<section class="slide" hidden>
+  <div class="eyebrow">10 <span>Cómo presentar el valor hoy</span></div>
+  <h2>Empieza por el problema del cliente, no por el producto</h2>
+  <div class="content">
+    <div class="flow">
+      <div class="step"><span class="n">1 · DOLOR</span><h3>¿Qué duele?</h3><p>Escucha el problema en palabras del cliente.</p></div>
+      <div class="step"><span class="n">2 · IMPACTO</span><h3>¿Cuánto cuesta?</h3><p>Tradúcelo a dinero, clientes perdidos o riesgo.</p></div>
+      <div class="step"><span class="n">3 · MÉTRICA</span><h3>¿Cómo se mide?</h3><p>CSAT, NPS, AHT, FCR, contención, costo por contacto.</p></div>
+      <div class="step"><span class="n">4 · PRUEBA</span><h3>¿Por qué creernos?</h3><p>Casos de clientes similares, analistas, demo con su escenario.</p></div>
+      <div class="step"><span class="n">5 · PLAN</span><h3>¿Cómo llegamos?</h3><p>Ruta por fases con valor en cada etapa.</p></div>
+    </div>
+    <div class="grid g3">
+      <div class="cell hot"><h3>Crecer ingresos</h3><p>Convertir más, vender en el servicio, retener clientes.</p></div>
+      <div class="cell"><h3>Ser más eficientes</h3><p>Automatizar con IA y liberar a los agentes para lo complejo.</p></div>
+      <div class="cell"><h3>Construir lealtad</h3><p>Experiencias personalizadas y empáticas a escala.</p></div>
+    </div>
+  </div>
+  <div class="discuss"><b>Para discutir</b><p>Arma en dos frases el valor de Genesys para un banco, una aerolínea o un retailer. ¿Qué cambia entre uno y otro?</p></div>
+</section>
+
+<!-- 11 Cierre -->
+<section class="slide dark cover" hidden>
+  <div class="eyebrow">Cierre</div>
+  <h1 style="font-size:80px">Lo que nos llevamos</h1>
+  <div class="grid g3" style="margin-top:28px;gap:28px">
+    <div class="cell" style="border-color:var(--accent)"><h3>Origen</h3><p class="muted">Nacimos para dar contexto y enrutar bien. Ese sigue siendo el centro.</p></div>
+    <div class="cell" style="border-color:#39405E"><h3>Modelo</h3><p class="muted">Nube y suscripción: ganamos cuando el cliente obtiene valor cada mes.</p></div>
+    <div class="cell" style="border-color:#39405E"><h3>Futuro</h3><p class="muted">Orquestar personas e IA para crear experiencias que el cliente recuerde.</p></div>
+  </div>
+  <p class="lead" style="margin-top:28px">Preguntas y conversación abierta.</p>
+</section>
+
+<div class="prog" id="prog"></div>
+</div></div></div>
+
+<nav class="bar" aria-label="Navegación de slides">
+  <button id="prev" aria-label="Slide anterior">←</button>
+  <span class="count" id="count">1 / 12</span>
+  <button id="next" aria-label="Slide siguiente">→</button>
+</nav>
+
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var stage=document.getElementById('stage'),frame=document.getElementById('frame');
+  var i=0;
+  var h=parseInt((location.hash||'').replace('#s',''),10);
+  if(h>=1&&h<=slides.length) i=h-1;
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(s,k){s.hidden=k!==i});
+    document.getElementById('count').textContent=(i+1)+' / '+slides.length;
+    document.getElementById('prog').style.width=((i+1)/slides.length*100)+'%';
+    try{history.replaceState(null,'','#s'+(i+1))}catch(e){}
+  }
+  function fit(){
+    var s=Math.min(frame.clientWidth/1280,frame.clientHeight/720);
+    stage.style.transform='translate(-50%,-50%) scale('+s+')';
+  }
+  document.getElementById('prev').onclick=function(){show(i-1)};
+  document.getElementById('next').onclick=function(){show(i+1)};
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();show(i+1)}
+    if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(i-1)}
+    if(e.key==='Home')show(0); if(e.key==='End')show(slides.length-1);
+  });
+  stage.addEventListener('click',function(e){
+    var r=stage.getBoundingClientRect(); show(e.clientX>r.left+r.width/2?i+1:i-1);
+  });
+  window.addEventListener('resize',fit);
+  window.addEventListener('hashchange',function(){var n=parseInt(location.hash.replace('#s',''),10);if(n)show(n-1)});
+  fit(); show(i);
+})();
+</script>
+
+</body></html>
